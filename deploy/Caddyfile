@@ -3,7 +3,10 @@
 # Let's Encrypt certificate automatically and redirects HTTP -> HTTPS.
 YOUR-IP-WITH-DASHES.sslip.io {
 	encode gzip
-	reverse_proxy 127.0.0.1:8000
+	header -Server                     # don't advertise Caddy...
+	reverse_proxy 127.0.0.1:8000 {
+		header_down -Server            # ...or gunicorn (less info for attackers)
+	}
 	log {
 		output file /var/log/caddy/aurelia-access.log
 	}
