@@ -1,0 +1,10 @@
+# /etc/caddy/Caddyfile
+# Replace YOUR-IP-WITH-DASHES (e.g. 3-104-55-12.sslip.io). Caddy gets a
+# Let's Encrypt certificate automatically and redirects HTTP -> HTTPS.
+YOUR-IP-WITH-DASHES.sslip.io {
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+	log {
+		output file /var/log/caddy/aurelia-access.log
+	}
+}

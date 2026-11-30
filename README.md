@@ -43,7 +43,9 @@ Run the security tests: `python -m unittest -v`
 | Downgrade to HTTP | HSTS (production only) | `security_headers` |
 | Debugger RCE | `debug=False`, bound to 127.0.0.1 | `__main__` |
 
-## Production checklist (not done here)
-- Set `SECRET_KEY` and `FLASK_ENV_MODE=production`; serve behind HTTPS (e.g. Caddy/Nginx) with gunicorn
+## Deployment
+See **[DEPLOY.md](DEPLOY.md)** for EC2 + Caddy (HTTPS) + gunicorn + systemd.
+
+## Further hardening (not done here)
 - PostgreSQL instead of SQLite; Redis for per-IP rate-limit state (in-memory resets on restart and doesn't work across workers)
 - MFA (TOTP/WebAuthn), audit logging to a SIEM, password reset flow

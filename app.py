@@ -35,9 +35,25 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
 
 # --- Config -----------------------------------------------------------------
-app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 IS_PROD = os.environ.get("FLASK_ENV_MODE") == "production"
 DB_PATH = os.environ.get("BANK_DB", os.path.join(BASE_DIR, "bank.db"))
+
+if IS_PROD:
+    # Fail fast instead of running with insecure defaults.
+    for var in ("SECRET_KEY", "DEMO_PASSWORD"):
+        if not os.environ.get(var):
+            raise RuntimeError(f"{var} must be set when FLASK_ENV_MODE=production")
+
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+
+if os.environ.get("TRUST_PROXY") == "1":
+    # Behind exactly one reverse proxy (Caddy): trust its X-Forwarded-For /
+    # X-Forwarded-Proto so request.remote_addr is the real client IP.
+    # Without this, every visitor shares the proxy's IP and one attacker
+    # could trip the per-IP rate limit for everyone. Never enable this when
+    # the app is directly reachable — clients could then spoof their IP.
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,          # JS can't read the cookie (XSS)
