@@ -1,16 +1,90 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
-{% block nav %}
-<form method="post" action="{{ url_for('logout') }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button type="submit" class="btn-link">Sign out</button>
-</form>
-{% endblock %}
-{% block content %}
-<section class="card">
-  <h1>Hello, {{ user.name }}</h1>
-  <p class="muted">Savings account {{ user.account }}</p>
-  <p class="balance">{{ user.balance }}</p>
-  <p class="muted small">Your session expires after 10 minutes of inactivity.</p>
-</section>
+{% block body_class %}app{% endblock %}
+{% block page %}
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">A</span> Aurelia Bank</div>
+  <div class="topbar-right">
+    <span class="session-timer" data-seconds="600" title="Auto sign-out after inactivity">
+      Session: <strong>10:00</strong>
+    </span>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-ghost">Sign out</button>
+    </form>
+  </div>
+</header>
+
+<main class="dash">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}" role="alert">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="dash-head">
+    <div>
+      <h1>Hello, {{ user.name.split(' ')[0] }}</h1>
+      <p class="muted">
+        {% if prev_login %}
+          Last sign-in: {{ prev_login.ts | nicedate }} from {{ prev_login.ip }}
+        {% else %}
+          Welcome! This is your first sign-in.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  {% if failed_recent %}
+  <div class="alert alert-warn" role="alert">
+    <strong>{{ failed_recent }} failed sign-in attempt{{ 's' if failed_recent > 1 }}</strong>
+    on your account recently. If this wasn't you, change your password.
+  </div>
+  {% endif %}
+
+  <div class="grid">
+    <section class="panel balance-card">
+      <p class="label">Savings account</p>
+      <p class="acc">{{ user.account_no | mask }}</p>
+      <p class="label">Available balance</p>
+      <p class="balance">{{ user.balance_paise | inr }}</p>
+    </section>
+
+    <section class="panel">
+      <h2>Recent sign-in activity</h2>
+      <ul class="events">
+        {% for e in events %}
+          <li>
+            <span class="badge {{ 'ok' if e.success else 'bad' }}">{{ 'Success' if e.success else 'Failed' }}</span>
+            <span class="ev-time">{{ e.ts | nicedate }}</span>
+            <span class="ev-ip">{{ e.ip }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel span-2">
+      <h2>Recent transactions</h2>
+      {% if txns %}
+      <table class="txns">
+        <thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+        {% for t in txns %}
+          <tr>
+            <td>{{ t.ts | nicedate }}</td>
+            <td>{{ t.description }}</td>
+            <td class="num {{ 'credit' if t.amount_paise > 0 else 'debit' }}">
+              {{ '+' if t.amount_paise > 0 }}{{ t.amount_paise | inr }}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p class="muted">No transactions yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+<footer class="app-foot">© 2026 Aurelia Bank (fictional) · Security learning project</footer>
 {% endblock %}

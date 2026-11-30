@@ -1,32 +1,38 @@
-{% extends "base.html" %}
+{% extends "_auth_layout.html" %}
 {% block title %}Sign in{% endblock %}
-{% block content %}
-<section class="card login-card">
-  <h1>Sign in to Net Banking</h1>
-  <p class="muted">Welcome back. Enter your details to continue.</p>
+{% block card %}
+<h1>Sign in</h1>
+<p class="muted">Welcome back. Enter your details to access Net Banking.</p>
 
-  <form method="post" action="{{ url_for('login') }}" id="login-form" novalidate autocomplete="on">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<form method="post" action="{{ url_for('login') }}" class="js-validate" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
+  <div class="field">
     <label for="username">Customer ID</label>
     <input id="username" name="username" type="text" required maxlength="64"
-           autocomplete="username" autocapitalize="none" spellcheck="false">
+           value="{{ username or '' }}" autocomplete="username"
+           autocapitalize="none" spellcheck="false" {% if not username %}autofocus{% endif %}>
+  </div>
 
+  <div class="field">
     <label for="password">Password</label>
     <div class="pw-wrap">
       <input id="password" name="password" type="password" required maxlength="128"
-             autocomplete="current-password">
-      <button type="button" class="pw-toggle" id="pw-toggle"
+             autocomplete="current-password" {% if username %}autofocus{% endif %}>
+      <button type="button" class="pw-toggle" data-target="password"
               aria-controls="password" aria-pressed="false">Show</button>
     </div>
-    <p class="field-error" id="form-error" aria-live="polite"></p>
-
-    <button type="submit" class="btn-primary" id="submit-btn">Sign in</button>
-  </form>
-
-  <div class="tips">
-    <strong>Stay safe:</strong> Aurelia Bank will never ask for your password, OTP or PIN
-    by phone, SMS or email. Always check the address bar shows <code>https://</code>.
+    <p class="caps-warn" hidden>Caps Lock is on</p>
   </div>
-</section>
+
+  <p class="form-error" aria-live="polite"></p>
+  <button type="submit" class="btn btn-primary">Sign in</button>
+</form>
+
+<p class="switch">New to Aurelia? <a href="{{ url_for('register') }}">Open an account</a></p>
+
+<div class="tips">
+  <strong>Stay safe:</strong> We will never ask for your password, OTP or PIN by phone,
+  SMS or email. Always check the address bar before signing in.
+</div>
 {% endblock %}

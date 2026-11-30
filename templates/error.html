@@ -1,0 +1,7 @@
+{% extends "_auth_layout.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block card %}
+<h1>Something went wrong</h1>
+<p class="muted">{{ message }}</p>
+<a class="btn btn-primary" href="{{ url_for('login') }}">Back to sign in</a>
+{% endblock %}

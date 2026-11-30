@@ -1,0 +1,54 @@
+{% extends "_auth_layout.html" %}
+{% block title %}Open an account{% endblock %}
+{% block card %}
+<h1>Open an account</h1>
+<p class="muted">It takes less than a minute.</p>
+
+<form method="post" action="{{ url_for('register') }}" class="js-validate" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field">
+    <label for="name">Full name</label>
+    <input id="name" name="name" type="text" required maxlength="80"
+           value="{{ form.name }}" autocomplete="name" autofocus>
+  </div>
+
+  <div class="field">
+    <label for="username">Choose a Customer ID</label>
+    <input id="username" name="username" type="text" required maxlength="32"
+           pattern="[a-z0-9_]{3,32}" value="{{ form.username }}"
+           autocomplete="username" autocapitalize="none" spellcheck="false">
+    <p class="hint">3–32 characters: lowercase letters, numbers or _</p>
+  </div>
+
+  <div class="field">
+    <label for="password">Create password</label>
+    <div class="pw-wrap">
+      <input id="password" name="password" type="password" required maxlength="128"
+             autocomplete="new-password" class="js-strength">
+      <button type="button" class="pw-toggle" data-target="password"
+              aria-controls="password" aria-pressed="false">Show</button>
+    </div>
+    <p class="caps-warn" hidden>Caps Lock is on</p>
+    <div class="meter" aria-hidden="true"><span></span></div>
+    <ul class="rules" aria-live="polite">
+      <li data-rule="len">At least 10 characters</li>
+      <li data-rule="lower">A lowercase letter</li>
+      <li data-rule="upper">An uppercase letter</li>
+      <li data-rule="digit">A number</li>
+      <li data-rule="symbol">A symbol</li>
+    </ul>
+  </div>
+
+  <div class="field">
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password" required maxlength="128"
+           autocomplete="new-password">
+  </div>
+
+  <p class="form-error" aria-live="polite"></p>
+  <button type="submit" class="btn btn-primary">Create account</button>
+</form>
+
+<p class="switch">Already a customer? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}
