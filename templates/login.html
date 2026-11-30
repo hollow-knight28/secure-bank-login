@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h1>Sign in to Net Banking</h1>
+  <p class="muted">Welcome back. Enter your details to continue.</p>
+
+  <form method="post" action="{{ url_for('login') }}" id="login-form" novalidate autocomplete="on">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="username">Customer ID</label>
+    <input id="username" name="username" type="text" required maxlength="64"
+           autocomplete="username" autocapitalize="none" spellcheck="false">
+
+    <label for="password">Password</label>
+    <div class="pw-wrap">
+      <input id="password" name="password" type="password" required maxlength="128"
+             autocomplete="current-password">
+      <button type="button" class="pw-toggle" id="pw-toggle"
+              aria-controls="password" aria-pressed="false">Show</button>
+    </div>
+    <p class="field-error" id="form-error" aria-live="polite"></p>
+
+    <button type="submit" class="btn-primary" id="submit-btn">Sign in</button>
+  </form>
+
+  <div class="tips">
+    <strong>Stay safe:</strong> Aurelia Bank will never ask for your password, OTP or PIN
+    by phone, SMS or email. Always check the address bar shows <code>https://</code>.
+  </div>
+</section>
+{% endblock %}
